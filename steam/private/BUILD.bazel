@@ -1,5 +1,17 @@
+load(":manifest_shim_test.bzl", "manifest_shim_test")
+load(":parse_test.bzl", "parse_test")
 load(":targets_test.bzl", "steam_tar_test")
 
 steam_tar_test(
     name = "steam_tar_test",
+)
+
+manifest_shim_test(
+    name = "manifest_shim_test",
+    size = "small",
+)
+
+parse_test(
+    name = "parse_test",
+    size = "small",
 )
