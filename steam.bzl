@@ -23,19 +23,10 @@ def _steam_depot_impl(repository_ctx):
         ),
     )
 
-    if repository_ctx.os.name.startswith("windows"):  # TODO: there must be a better way...
-        repository_ctx.download_and_extract(
-            url = "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip",
-            sha256 = "sha256-Qcnp8N9Us60C5noRcmdW5ccyg718LhsErPpa5MLtN2c=",
-        )
-        repository_ctx.file("BUILD", 'alias(name="depotdownloader", actual="DepotDownloader.exe", visibility = ["//visibility:public"])')
-    else:
-        repository_ctx.download_and_extract(
-            url = "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip",
-            integrity = "sha256-qZnexmtIUPyWG9UDZmltI8LQ+texh5DmpWR7LxkJelM=",
-        )
-        repository_ctx.execute(["chmod", "+x", "depotdownloader.exe"])
-        repository_ctx.file("BUILD", 'alias(name="depotdownloader", actual="DepotDownloader", visibility = ["//visibility:public"])')
+    dd_dir = repository_ctx.path(repository_ctx.attr._depotdownloader_build).dirname
+    dd_bin = dd_dir.get_child(
+        "DepotDownloader.exe" if repository_ctx.os.name.lower().startswith("windows") else "DepotDownloader",
+    )
 
     repository_ctx.report_progress("Downlading from Steam app:{} depot:{} manifest:{}".format(
         repository_ctx.attr.app,
@@ -43,7 +34,7 @@ def _steam_depot_impl(repository_ctx):
         repository_ctx.attr.manifest,
     ))
     args = [
-        "./DepotDownloader",
+        dd_bin,
         "-app",
         repository_ctx.attr.app,
         "-depot",
@@ -58,7 +49,12 @@ def _steam_depot_impl(repository_ctx):
         repository_ctx.file("filelist.txt", "\n".join(repository_ctx.attr.files) + "\n")
         args += ["-filelist", "filelist.txt"]
 
-    result = repository_ctx.execute(args, timeout = _DOWNLOAD_TIMEOUT)
+    repository_ctx.file("_home/.keep", "")
+    result = repository_ctx.execute(
+        args,
+        timeout = _DOWNLOAD_TIMEOUT,
+        environment = {"HOME": str(repository_ctx.path("_home"))},
+    )
     if result.return_code != 0:
         fail("DepotDownloader failed for app:{} depot:{} manifest:{} (exit {})\n{}\n{}".format(
             repository_ctx.attr.app,
@@ -79,6 +75,9 @@ _steam_depot = repository_rule(
             doc = "DepotDownloader -filelist entries limiting what is " +
                   "downloaded. Each entry is a path within the depot, or a " +
                   "`regex:` prefixed pattern. Empty means the whole depot.",
+        ),
+        "_depotdownloader_build": attr.label(
+            default = Label("@depotdownloader//:BUILD.bazel"),
         ),
     },
 )
