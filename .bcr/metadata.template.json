@@ -1,0 +1,15 @@
+{
+  "homepage": "https://github.com/lanofdoom/rules_steam",
+  "maintainers": [
+    {
+      "github": "kleinpa",
+      "github_user_id": 777624,
+      "name": "Peter Klein"
+    }
+  ],
+  "repository": [
+    "github:lanofdoom/rules_steam"
+  ],
+  "versions": [],
+  "yanked_versions": {}
+}

@@ -7,12 +7,7 @@ Bazel rules for fetching Steam applications and packaging container layers. Only
 ### [`MODULE.bazel`](examples/MODULE.bazel)
 
 ```python
-bazel_dep(name = "rules_steam")
-git_override(
-    module_name = "rules_steam",
-    commit = "...",
-    remote = "https://github.com/lanofdoom/rules_steam.git",
-)
+bazel_dep(name = "rules_steam", version = "...")
 
 steam = use_extension("@rules_steam//steam:extensions.bzl", "steam")
 steam.lock(file = "//:steam.lock.json")

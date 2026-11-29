@@ -1,0 +1,6 @@
+.bcr export-ignore
+.gitattributes export-ignore
+.github export-ignore
+examples export-ignore
+renovate.json export-ignore
+tools export-ignore
