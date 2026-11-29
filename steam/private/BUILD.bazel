@@ -1,0 +1,5 @@
+load(":targets_test.bzl", "steam_tar_test")
+
+steam_tar_test(
+    name = "steam_tar_test",
+)
