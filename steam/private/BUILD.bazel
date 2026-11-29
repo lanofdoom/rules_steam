@@ -1,3 +1,6 @@
+load("@rules_python//python:py_binary.bzl", "py_binary")
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
 load(":manifest_shim_test.bzl", "manifest_shim_test")
 load(":parse_test.bzl", "parse_test")
 load(":targets_test.bzl", "steam_tar_test")
@@ -14,4 +17,49 @@ manifest_shim_test(
 parse_test(
     name = "parse_test",
     size = "small",
+)
+
+py_library(
+    name = "update_lock_lib",
+    srcs = [
+        "manifest_shim.py",
+        "update_lock.py",
+    ],
+    imports = ["."],
+    deps = ["@rules_python//python/runfiles"],
+)
+
+py_binary(
+    name = "update_lock",
+    srcs = ["update_lock.py"],
+    args = [
+        "--depotdownloader",
+        "$(rlocationpath @depotdownloader//:bin)",
+        "--config",
+        "$(rlocationpath @steam_lock_config//:config.json)",
+    ],
+    data = [
+        "@depotdownloader//:bin",
+        "@steam_lock_config//:config.json",
+    ],
+    python_version = "3.12",
+    visibility = ["//steam:__pkg__"],
+    deps = [":update_lock_lib"],
+)
+
+py_test(
+    name = "manifest_shim_py_test",
+    size = "small",
+    srcs = ["manifest_shim_test.py"],
+    main = "manifest_shim_test.py",
+    python_version = "3.12",
+    deps = [":update_lock_lib"],
+)
+
+py_test(
+    name = "update_lock_test",
+    size = "small",
+    srcs = ["update_lock_test.py"],
+    python_version = "3.12",
+    deps = [":update_lock_lib"],
 )
