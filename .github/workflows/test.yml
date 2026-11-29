@@ -1,10 +1,17 @@
 name: build
 on:
   push:
+    branches:
+      - main
+      - "renovate/**"
+  pull_request:
 jobs:
   test:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Run all test targets
+        run: bazelisk test -c opt //...
+      - name: Test examples sub-workspace
+        working-directory: examples
         run: bazelisk test -c opt //...
