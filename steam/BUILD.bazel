@@ -2,3 +2,9 @@ exports_files([
     "defs.bzl",
     "extensions.bzl",
 ])
+
+alias(
+    name = "update_lock",
+    actual = "//steam/private:update_lock",
+    visibility = ["//visibility:public"],
+)

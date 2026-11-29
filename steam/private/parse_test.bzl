@@ -58,6 +58,33 @@ def _parse_test_impl(ctx):
     if build_id != "8925347" or actual != expected:
         fail("expected ('8925347', {}), got ({}, {})".format(expected, build_id, actual))
 
+    locked_payload = {
+        "appId": 90,
+        "branch": "beta",
+        "os": "linux",
+        "arch": "64",
+        "buildId": 8925347,
+        "depots": [
+            {
+                "depotId": 1,
+                "manifestId": "2667117727132184734",
+                "branch": "public",
+                "executables": ["bin/hlds_linux", "tools/my launcher.sh"],
+            },
+            {
+                "depotId": 92,
+                "manifestId": "111",
+            },
+        ],
+    }
+    locked_build_id, locked_actual = parse_manifest(
+        locked_payload,
+        extra_executables = ["\\custom/run.sh"],
+        files = ["regex:^bin/"],
+    )
+    if locked_build_id != "8925347" or locked_actual != expected:
+        fail("expected ('8925347', {}), got ({}, {})".format(expected, locked_build_id, locked_actual))
+
     return [AnalysisTestResultInfo(success = True, message = "ok")]
 
 parse_test = rule(

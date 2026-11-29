@@ -15,3 +15,6 @@ jobs:
       - name: Test examples sub-workspace
         working-directory: examples
         run: bazelisk test -c opt //...
+      - name: Smoke-test live lockfile update
+        working-directory: examples
+        run: bazelisk run @rules_steam//steam:update_lock

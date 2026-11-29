@@ -16,7 +16,7 @@ def parse_manifest(data, extra_executables = [], files = []):
     build_id = str(data["buildId"])
     depots = []
     for d in raw_depots:
-        raw_execs = [
+        raw_execs = d["executables"] if "executables" in d else [
             f["path"]
             for f in d.get("files", [])
             if (f["flags"] & _FLAG_EXECUTABLE) and not (f["flags"] & (_FLAG_DIRECTORY | _FLAG_SYMLINK))

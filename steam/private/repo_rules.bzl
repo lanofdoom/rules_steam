@@ -1,4 +1,4 @@
-visibility("public")
+visibility(["//steam/..."])
 
 _DOWNLOAD_TIMEOUT = 14400
 _TARGETS_BZL = str(Label("//steam/private:targets.bzl"))
@@ -111,6 +111,8 @@ steam_depot = repository_rule(
 )
 
 def _steam_repo_impl(repository_ctx):
+    if repository_ctx.attr.error:
+        fail(repository_ctx.attr.error)
     repository_ctx.file(
         "defs.bzl",
         "BUILD_ID = {}\n".format(json.encode(repository_ctx.attr.build_id)),
@@ -137,6 +139,7 @@ steam_repo = repository_rule(
     attrs = {
         "depots": attr.string_list(),
         "build_id": attr.string(),
+        "error": attr.string(),
     },
 )
 
@@ -160,3 +163,15 @@ def steam_app(name, depots, build_id):
         depots = depot_targets,
         build_id = build_id,
     )
+
+def _lock_config_repo_impl(repository_ctx):
+    repository_ctx.file("config.json", repository_ctx.attr.content + "\n")
+    repository_ctx.file("BUILD.bazel", 'exports_files(["config.json"], visibility = ["//visibility:public"])\n')
+    return repository_ctx.repo_metadata(reproducible = True)
+
+steam_lock_config_repo = repository_rule(
+    implementation = _lock_config_repo_impl,
+    attrs = {
+        "content": attr.string(mandatory = True),
+    },
+)
