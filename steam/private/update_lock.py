@@ -2,8 +2,8 @@ import argparse
 import json
 import os
 from pathlib import Path
-
-from manifest_shim import resolve_app_manifest
+import subprocess
+import tempfile
 from python.runfiles import runfiles
 
 FLAG_EXECUTABLE = 0x20
@@ -62,6 +62,49 @@ def build_lock_entry(data: dict[str, object], spec: dict[str, object]) -> dict[s
         lock["timeUpdated"] = str(data["timeUpdated"])
     lock["depots"] = depots
     return lock
+
+
+def resolve_app_manifest(depotdownloader_bin: Path, spec: dict[str, object]) -> dict[str, object]:
+    with tempfile.TemporaryDirectory() as tmp:
+        json_path = Path(tmp) / "manifest.json"
+        home_dir = Path(tmp) / "home"
+        home_dir.mkdir()
+        h = str(home_dir)
+        cmd = [
+            str(depotdownloader_bin),
+            "-app",
+            str(spec["app"]),
+            "-branch",
+            str(spec["branch"]),
+            "-os",
+            str(spec["os"]),
+            "-osarch",
+            str(spec["arch"]),
+            "-manifest-json",
+            str(json_path),
+        ]
+        if spec.get("language"):
+            cmd += ["-language", str(spec["language"])]
+        proc = subprocess.run(
+            cmd,
+            env={
+                **os.environ,
+                "APPDATA": h,
+                "HOME": h,
+                "LOCALAPPDATA": h,
+                "USERPROFILE": h,
+                "XDG_DATA_HOME": h,
+            },
+            timeout=300,
+            text=True,
+            capture_output=True,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"DepotDownloader failed for '{spec['name']}' (exit {proc.returncode}):\n"
+                f"{proc.stdout}\n{proc.stderr}"
+            )
+        return json.loads(json_path.read_text(encoding="utf-8"))
 
 
 def main(argv: list[str] | None = None) -> int:

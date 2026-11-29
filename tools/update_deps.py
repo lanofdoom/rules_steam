@@ -1,4 +1,4 @@
-# Fetches release archives for a given SteamRE/DepotDownloader tag and updates
+# Fetches release archives for a given lanofdoom/DepotDownloader tag and updates
 # _VERSION and _INTEGRITY in steam/private/depotdownloader.bzl (used by Renovate).
 
 import base64
@@ -9,14 +9,7 @@ import re
 import sys
 import urllib.request
 
-PLATFORMS = (
-    "linux-arm64",
-    "linux-x64",
-    "macos-arm64",
-    "macos-x64",
-    "windows-arm64",
-    "windows-x64",
-)
+PLATFORMS = ("linux-x64",)
 
 
 def fetch_sri(url: str) -> str:
@@ -38,7 +31,7 @@ def main() -> int:
     content = bzl_path.read_text(encoding="utf-8")
 
     entries = [
-        f'    "{p}": "{fetch_sri(f"https://github.com/SteamRE/DepotDownloader/releases/download/{tag}/DepotDownloader-{p}.zip")}",'
+        f'    "{p}": "{fetch_sri(f"https://github.com/lanofdoom/DepotDownloader/releases/download/{tag}/DepotDownloader-{p}.tar.gz")}",'
         for p in PLATFORMS
     ]
     block = "_INTEGRITY = {\n" + "\n".join(entries) + "\n}"

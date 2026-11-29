@@ -77,17 +77,19 @@ class UpdateLockTest(unittest.TestCase):
 
             fake_dd_py = tmp_dir / "fake_dd.py"
             fake_dd_py.write_text(
-                "import pathlib, sys\n"
+                "import json, pathlib, sys\n"
                 "app = int(sys.argv[sys.argv.index('-app') + 1])\n"
-                "assert '-manifest-only' in sys.argv\n"
-                "out = pathlib.Path('depots') / '1' / str(app * 10)\n"
-                "out.mkdir(parents=True, exist_ok=True)\n"
-                "(out / 'manifest_1_999.txt').write_text(\n"
-                "    '          Size Chunks File SHA                                 Flags Name\\n',\n"
+                "idx = sys.argv.index('-manifest-json')\n"
+                "pathlib.Path(sys.argv[idx + 1]).write_text(\n"
+                "    json.dumps({\n"
+                "        'appId': app,\n"
+                "        'branch': 'public',\n"
+                "        'buildId': app * 10,\n"
+                "        'timeUpdated': '2024-09-13T19:20:39Z',\n"
+                "        'depots': [{'depotId': 1, 'manifestId': '999', 'files': []}],\n"
+                "    }),\n"
                 "    encoding='utf-8',\n"
-                ")\n"
-                "print('Processing depot 1')\n"
-                "print('Manifest 999 (09/13/2024 19:20:39)')\n",
+                ")\n",
                 encoding="utf-8",
             )
             if os.name == "nt":

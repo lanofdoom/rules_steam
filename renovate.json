@@ -10,16 +10,16 @@
       "customType": "regex",
       "managerFilePatterns": ["/(^|/)depotdownloader\\.bzl$/"],
       "matchStrings": [
-        "_VERSION\\s*=\\s*\"(?<currentValue>DepotDownloader_[^\"]+)\""
+        "_VERSION\\s*=\\s*\"(?<currentValue>v[^\"]+)\""
       ],
-      "depNameTemplate": "SteamRE/DepotDownloader",
+      "depNameTemplate": "lanofdoom/DepotDownloader",
       "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [
     {
-      "matchPackageNames": ["SteamRE/DepotDownloader"],
-      "versioning": "regex:^DepotDownloader_v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      "matchPackageNames": ["lanofdoom/DepotDownloader"],
+      "ignoreUnstable": false,
       "postUpgradeTasks": {
         "commands": ["python3 tools/update_deps.py {{{newValue}}}"],
         "fileFilters": ["steam/private/depotdownloader.bzl"]

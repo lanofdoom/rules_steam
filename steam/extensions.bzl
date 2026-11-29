@@ -1,6 +1,5 @@
 load("//steam/private:manifest.bzl", "parse_manifest")
-load("//steam/private:manifest_shim.bzl", "resolve_app_manifest")
-load("//steam/private:repo_rules.bzl", "depotdownloader_bin", "steam_app", "steam_lock_config_repo", "steam_repo")
+load("//steam/private:repo_rules.bzl", "depotdownloader_bin", "isolated_env", "steam_app", "steam_lock_config_repo", "steam_repo")
 
 _DEPOTDOWNLOADER_BUILD = Label("@depotdownloader//:BUILD.bazel")
 
@@ -93,7 +92,37 @@ def _steam_impl(module_ctx):
                 )
                 continue
         else:
-            entry = resolve_app_manifest(module_ctx, dd_bin, home_dir, tag)
+            manifest_json = module_ctx.path("_manifest_" + tag.name + ".json")
+            cmd = [
+                dd_bin,
+                "-app",
+                str(tag.app),
+                "-branch",
+                tag.branch,
+                "-os",
+                tag.os,
+                "-osarch",
+                tag.arch,
+                "-manifest-json",
+                manifest_json,
+            ]
+            if tag.language:
+                cmd += ["-language", tag.language]
+
+            res = module_ctx.execute(
+                cmd,
+                timeout = 300,
+                environment = isolated_env(home_dir),
+            )
+            if res.return_code != 0:
+                fail("DepotDownloader failed for steam.app '{}' (app {}, exit {}):\n{}\n{}".format(
+                    tag.name,
+                    tag.app,
+                    res.return_code,
+                    res.stdout,
+                    res.stderr,
+                ))
+            entry = json.decode(module_ctx.read(manifest_json))
 
         build_id, depots = parse_manifest(
             entry,
