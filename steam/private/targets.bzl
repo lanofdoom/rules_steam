@@ -79,9 +79,16 @@ def _steam_app_files_impl(ctx):
     for depot in ctx.attr.depots:
         for path, mode, src in depot[SteamDepotInfo].entries:
             by_path[path] = (mode, src)
-    entries = [(p, by_path[p][0], by_path[p][1]) for p in sorted(by_path)]
+    entries = []
+    staged = []
+    for p in sorted(by_path):
+        mode, src = by_path[p]
+        out = ctx.actions.declare_file(p)
+        ctx.actions.symlink(output = out, target_file = src)
+        staged.append(out)
+        entries.append((p, mode, src))
     return [
-        DefaultInfo(files = depset([f for _, _, f in entries])),
+        DefaultInfo(files = depset(staged)),
         SteamAppInfo(entries = entries),
     ]
 
