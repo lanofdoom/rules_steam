@@ -29,7 +29,22 @@ Run `bazel run @rules_steam//steam:update_lock` to update the [lockfile](example
 
 ### [`BUILD.bazel`](examples/BUILD.bazel)
 
-Each app repo exposes `@<name>` and `BUILD_ID` in `@<name>//:defs.bzl`:
+Each app repo exposes `@<name>` (an overlaid, root-relative file tree) and `BUILD_ID` in `@<name>//:defs.bzl`.
+
+With [`rules_img`](https://github.com/bazel-contrib/rules_img):
+
+```python
+load("@my_server//:defs.bzl", "BUILD_ID")
+load("@rules_img//img:layer.bzl", "file_metadata", "image_layer")
+
+image_layer(
+    name = "my_server_layer",
+    srcs = {"/opt/scpsl/": "@my_server"},
+    default_metadata = file_metadata(uid = 1000, gid = 1000),
+)
+```
+
+Or as a standalone tar layer via `steam_tar`:
 
 ```python
 load("@my_server//:defs.bzl", "BUILD_ID")

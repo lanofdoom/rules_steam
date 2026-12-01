@@ -2,6 +2,13 @@ load("@bazel_skylib//rules:build_test.bzl", "build_test")
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@rules_steam//steam:defs.bzl", "steam_tar")
 load("@scpsl_dedicated_server//:defs.bzl", "BUILD_ID")
+load(":app_test.bzl", "app_tree_test")
+
+app_tree_test(
+    name = "app_tree_test",
+    size = "small",
+    app = "@scpsl_dedicated_server",
+)
 
 steam_tar(
     name = "scpsl_dedicated_server_layer",
