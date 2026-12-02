@@ -31,7 +31,7 @@ Run `bazel run @rules_steam//steam:update_lock` to update the [lockfile](example
 
 Each app repo exposes `@<name>` (an overlaid, root-relative file tree) and `BUILD_ID` in `@<name>//:defs.bzl`.
 
-With [`rules_img`](https://github.com/bazel-contrib/rules_img):
+With [`rules_img`](https://github.com/bazel-contrib/rules_img) (`image_layer` defaults files to `0755` and ignores `SteamAppInfo`, so set `mode = "0644"` and mark binaries in `file_metadata`; see [executable-permissions.md](docs/executable-permissions.md)):
 
 ```python
 load("@my_server//:defs.bzl", "BUILD_ID")
@@ -40,11 +40,15 @@ load("@rules_img//img:layer.bzl", "file_metadata", "image_layer")
 image_layer(
     name = "my_server_layer",
     srcs = {"/opt/scpsl/": "@my_server"},
-    default_metadata = file_metadata(uid = 1000, gid = 1000),
+    default_metadata = file_metadata(mode = "0644", uid = 1000, gid = 1000),
+    file_metadata = {
+        "/opt/scpsl/LocalAdmin": file_metadata(mode = "0755"),
+        "/opt/scpsl/SCPSL.x86_64": file_metadata(mode = "0755"),
+    },
 )
 ```
 
-Or as a standalone tar layer via `steam_tar`:
+Or as a standalone tar layer via `steam_tar` (which reads manifest `0x20` executable flags and `steam.app(executables = [...])`):
 
 ```python
 load("@my_server//:defs.bzl", "BUILD_ID")
@@ -77,7 +81,7 @@ steam_tar(
 | `arch` | `"64"` | `"64"` or `"32"`. |
 | `branch` | `"public"` | Steam branch. |
 | `language` | `""` | Steam language filter. |
-| `executables` | `[]` | Additional paths marked executable (`0755`). |
+| `executables` | `[]` | Additional paths marked executable (`0755`) in `steam_tar` (unused by `rules_img`; use `image_layer.file_metadata`). |
 | `files` | `[]` | Paths or `regex:` patterns to download. |
 
 ### `steam_tar`
